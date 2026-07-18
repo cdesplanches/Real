@@ -13,3 +13,4 @@ export { createProjectile, type Projectile } from './Projectile';
 export { createSpawner, type Spawner } from './Spawner';
 export { createNetworkSync, type NetworkSync } from './NetworkSync';
 export { createPatrol, type Patrol, type Waypoint } from './Patrol';
+export { createCollider, type Collider, type ColliderShape } from './Collider';

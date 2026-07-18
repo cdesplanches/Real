@@ -1,23 +1,44 @@
 import type { EntityId, ComponentName } from '@real-engine/types';
 
+export type SystemFn = (world: World, dt: number) => void;
+
 export class World {
   private nextEntityId: EntityId = 0;
   private entities = new Map<EntityId, Map<ComponentName, unknown>>();
   private entityTags = new Map<EntityId, Set<string>>();
   private systems: SystemFn[] = [];
   private eventHandlers = new Map<string, Set<(data: unknown) => void>>();
+  private toDestroy: EntityId[] = [];
+  private updating = false;
 
   createEntity(tags: string[] = []): EntityId {
     const id = this.nextEntityId++;
     this.entities.set(id, new Map());
-    const tagSet = new Set(tags);
-    this.entityTags.set(id, tagSet);
+    this.entityTags.set(id, new Set(tags));
+    this.emit('entityCreated', { entityId: id });
     return id;
   }
 
   destroyEntity(id: EntityId): void {
+    if (!this.entities.has(id)) return;
+    if (this.updating) {
+      this.toDestroy.push(id);
+      return;
+    }
+    this.doDestroy(id);
+  }
+
+  private doDestroy(id: EntityId): void {
+    this.emit('entityDestroyed', { entityId: id });
     this.entities.delete(id);
     this.entityTags.delete(id);
+  }
+
+  private flushDestroy(): void {
+    for (const id of this.toDestroy) {
+      if (this.entities.has(id)) this.doDestroy(id);
+    }
+    this.toDestroy.length = 0;
   }
 
   entityExists(id: EntityId): boolean {
@@ -31,18 +52,15 @@ export class World {
   }
 
   getComponent<T>(entityId: EntityId, componentName: ComponentName): T | undefined {
-    const entity = this.entities.get(entityId);
-    return entity?.get(componentName) as T | undefined;
+    return this.entities.get(entityId)?.get(componentName) as T | undefined;
   }
 
   removeComponent(entityId: EntityId, componentName: ComponentName): void {
-    const entity = this.entities.get(entityId);
-    entity?.delete(componentName);
+    this.entities.get(entityId)?.delete(componentName);
   }
 
   hasComponent(entityId: EntityId, componentName: ComponentName): boolean {
-    const entity = this.entities.get(entityId);
-    return entity?.has(componentName) ?? false;
+    return this.entities.get(entityId)?.has(componentName) ?? false;
   }
 
   addTag(entityId: EntityId, tag: string): void {
@@ -55,6 +73,10 @@ export class World {
 
   hasTag(entityId: EntityId, tag: string): boolean {
     return this.entityTags.get(entityId)?.has(tag) ?? false;
+  }
+
+  getTags(entityId: EntityId): string[] {
+    return Array.from(this.entityTags.get(entityId) ?? []);
   }
 
   query(componentNames: ComponentName[]): EntityId[] {
@@ -70,20 +92,48 @@ export class World {
   queryByTag(tag: string): EntityId[] {
     const results: EntityId[] = [];
     for (const [entityId, tags] of this.entityTags) {
-      if (tags.has(tag)) {
-        results.push(entityId);
-      }
+      if (tags.has(tag)) results.push(entityId);
     }
     return results;
+  }
+
+  each<T extends Record<string, unknown>>(
+    componentNames: ComponentName[],
+    fn: (entityId: EntityId, components: T) => void,
+  ): void {
+    for (const entityId of this.query(componentNames)) {
+      const components = {} as T;
+      let missing = false;
+      for (const name of componentNames) {
+        const data = this.getComponent(entityId, name);
+        if (data === undefined) {
+          missing = true;
+          break;
+        }
+        (components as Record<string, unknown>)[name] = data;
+      }
+      if (!missing) fn(entityId, components);
+    }
   }
 
   addSystem(system: SystemFn): void {
     this.systems.push(system);
   }
 
+  removeSystem(system: SystemFn): void {
+    const idx = this.systems.indexOf(system);
+    if (idx !== -1) this.systems.splice(idx, 1);
+  }
+
   update(dt: number): void {
-    for (const system of this.systems) {
-      system(this, dt);
+    this.updating = true;
+    try {
+      for (const system of this.systems) {
+        system(this, dt);
+      }
+    } finally {
+      this.updating = false;
+      this.flushDestroy();
     }
   }
 
@@ -100,10 +150,9 @@ export class World {
 
   emit(event: string, data: unknown): void {
     const handlers = this.eventHandlers.get(event);
-    if (handlers) {
-      for (const handler of handlers) {
-        handler(data);
-      }
+    if (!handlers) return;
+    for (const handler of handlers) {
+      handler(data);
     }
   }
 
@@ -111,12 +160,16 @@ export class World {
     return this.entities.size;
   }
 
+  getAllEntities(): EntityId[] {
+    return Array.from(this.entities.keys());
+  }
+
   clear(): void {
     this.entities.clear();
     this.entityTags.clear();
     this.systems = [];
     this.eventHandlers.clear();
+    this.toDestroy.length = 0;
+    this.nextEntityId = 0;
   }
 }
-
-export type SystemFn = (world: World, dt: number) => void;

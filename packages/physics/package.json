@@ -19,6 +19,7 @@
     "clean": "rm -rf dist"
   },
   "dependencies": {
+    "@dimforge/rapier3d-compat": "^0.19.3",
     "@real-engine/core": "workspace:*",
     "@real-engine/types": "workspace:*"
   },

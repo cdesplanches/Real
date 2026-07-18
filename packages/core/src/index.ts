@@ -39,6 +39,9 @@ export {
   createPatrol,
   type Patrol,
   type Waypoint,
+  createCollider,
+  type Collider,
+  type ColliderShape,
 } from './components/index';
 
 // Systems
@@ -48,6 +51,7 @@ export {
   patrolSystem,
   projectileSystem,
   spawnerSystem,
+  kinematicMovementSystem,
 } from './systems/index';
 
 // AI
@@ -77,6 +81,9 @@ export {
 
 // Events
 export { EventBus, globalEventBus, type EventHandler } from './events/EventBus';
+
+// Demo
+export { spawnCubeDemo, type CubeDemoOptions } from './demo/CubeDemo';
 
 // Types re-export
 export type { EntityId, ComponentName, Vec3, Vec2, Quat, Color, GamePlatform, MultiplayerMode, GameGenre } from '@real-engine/types';

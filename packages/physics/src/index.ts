@@ -1,1 +1,7 @@
-export { physicsSystem, createPhysicsConfig, type PhysicsConfig } from './PhysicsWorld';
+export {
+  PhysicsWorld,
+  createPhysicsSystem,
+  createPhysicsConfig,
+  syncEntitiesToPhysics,
+  type PhysicsConfig,
+} from './PhysicsWorld';

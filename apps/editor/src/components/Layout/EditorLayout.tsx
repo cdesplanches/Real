@@ -1,3 +1,5 @@
+import { GameViewport } from '../Viewport/GameViewport';
+
 interface EditorLayoutProps {
   prompt: string;
   onPromptChange: (prompt: string) => void;
@@ -8,13 +10,13 @@ export function EditorLayout({ prompt, onPromptChange }: EditorLayoutProps) {
     <div className="editor-layout">
       <div className="editor-toolbar">
         <h1>Real Engine</h1>
-        <span className="version">v0.1.0</span>
+        <span className="version">v0.1.0 — Phase 1</span>
       </div>
       <div className="editor-main">
         <div className="editor-sidebar">
           <div className="panel scene-hierarchy">
             <h3>Scene Hierarchy</h3>
-            <p className="empty-state">No scene loaded</p>
+            <p className="empty-state">Spawn a demo to see entities</p>
           </div>
           <div className="panel inspector">
             <h3>Inspector</h3>
@@ -22,16 +24,14 @@ export function EditorLayout({ prompt, onPromptChange }: EditorLayoutProps) {
           </div>
         </div>
         <div className="editor-viewport">
-          <div className="viewport-placeholder">
-            <p>3D Viewport</p>
-            <p className="hint">Babylon.js will render here</p>
-          </div>
+          <GameViewport />
         </div>
         <div className="editor-chat">
           <div className="chat-messages">
             <div className="chat-welcome">
               <h3>Real Engine AI</h3>
               <p>Describe your game in natural language and I will build it.</p>
+              <p className="hint-phase">Phase 1: ECS + Babylon.js + Rapier physics</p>
               <div className="example-prompts">
                 <button onClick={() => onPromptChange('Create a 3D platformer with 10 levels')}>
                   3D Platformer
@@ -49,11 +49,11 @@ export function EditorLayout({ prompt, onPromptChange }: EditorLayoutProps) {
             <textarea
               value={prompt}
               onChange={(e) => onPromptChange(e.target.value)}
-              placeholder="Describe your game..."
+              placeholder="Describe your game... (AI agents coming in Phase 5)"
               rows={3}
             />
-            <button className="send-button" disabled={!prompt.trim()}>
-              Generate
+            <button className="send-button" disabled>
+              Generate (Phase 5)
             </button>
           </div>
         </div>
