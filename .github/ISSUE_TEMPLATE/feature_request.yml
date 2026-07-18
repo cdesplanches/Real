@@ -1,0 +1,41 @@
+name: Feature Request
+
+description: Suggest a new feature for Real Engine
+
+labels: ["enhancement"]
+
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: Description
+      description: A clear description of the feature you want
+    validations:
+      required: true
+
+  - type: textarea
+    id: use-case
+    attributes:
+      label: Use Case
+      description: Why do you need this feature? What problem does it solve?
+    validations:
+      required: true
+
+  - type: dropdown
+    id: package
+    attributes:
+      label: Related Package
+      description: Which package would this feature affect?
+      options:
+        - "@real-engine/core"
+        - "@real-engine/renderer"
+        - "@real-engine/physics"
+        - "@real-engine/networking"
+        - "@real-engine/audio"
+        - "@real-engine/compiler"
+        - "@real-engine/ai-agents"
+        - "@real-engine/assets"
+        - Editor
+        - Other
+    validations:
+      required: true

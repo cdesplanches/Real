@@ -1,0 +1,32 @@
+{
+  "name": "@real-engine/ai-agents",
+  "version": "0.1.0",
+  "description": "AI agent system for game generation",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    }
+  },
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint src/",
+    "clean": "rm -rf dist"
+  },
+  "dependencies": {
+    "@real-engine/compiler": "workspace:*",
+    "@real-engine/types": "workspace:*",
+    "zod": "^3.24.0"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/real-engine/real.git",
+    "directory": "packages/ai-agents"
+  }
+}
