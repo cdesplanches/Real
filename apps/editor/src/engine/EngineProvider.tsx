@@ -32,6 +32,7 @@ interface EngineContextValue {
   engine: RealEngine | null;
   physics: PhysicsWorld | null;
   canvasRef: React.RefObject<HTMLCanvasElement | null>;
+  registerCanvas: (canvas: HTMLCanvasElement) => void;
   selectedId: EntityId | null;
   select: (id: EntityId | null) => void;
   gizmoMode: GizmoMode;
@@ -60,6 +61,7 @@ export function EngineProvider({ children }: { children: ReactNode }) {
     status: 'Initializing...',
     revision: 0,
   });
+  const [canvasEl, setCanvasEl] = useState<HTMLCanvasElement | null>(null);
   const [selectedId, setSelectedId] = useState<EntityId | null>(null);
   const [gizmoMode, setGizmoMode] = useState<GizmoMode>('translate');
   const highlightedRef = useRef<EntityId | null>(null);
@@ -92,8 +94,12 @@ export function EngineProvider({ children }: { children: ReactNode }) {
     setState((s) => ({ ...s, revision: s.revision + 1 }));
   }, []);
 
+  const registerCanvas = useCallback((canvas: HTMLCanvasElement) => {
+    setCanvasEl(canvas);
+  }, []);
+
   useEffect(() => {
-    const canvas = canvasRef.current;
+    const canvas = canvasEl;
     if (!canvas) return;
 
     let disposed = false;
@@ -190,7 +196,7 @@ export function EngineProvider({ children }: { children: ReactNode }) {
       physicsRef.current = null;
       sceneRef.current = null;
     };
-  }, []);
+  }, [canvasEl]);
 
   const spawnDemo = useCallback((count = 1000) => {
     const world = worldRef.current;
@@ -275,6 +281,7 @@ export function EngineProvider({ children }: { children: ReactNode }) {
         engine: engineRef.current,
         physics: physicsRef.current,
         canvasRef,
+        registerCanvas,
         selectedId,
         select,
         gizmoMode,

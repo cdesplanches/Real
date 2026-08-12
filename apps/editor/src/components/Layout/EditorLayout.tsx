@@ -1,13 +1,91 @@
+import { useCallback, useEffect, useRef, type FunctionComponent } from 'react';
+import {
+  DockviewDefaultTab,
+  DockviewReact,
+  themeDark,
+  type DockviewApi,
+  type DockviewReadyEvent,
+  type IDockviewPanelHeaderProps,
+  type IDockviewPanelProps,
+} from 'dockview-react';
+import 'dockview-react/dist/styles/dockview.css';
 import { GameViewport } from '../Viewport/GameViewport';
 import { SceneHierarchy } from '../Sidebar/SceneHierarchy';
 import { Inspector } from '../Sidebar/Inspector';
+import { ChatPanel } from '../Chat/ChatPanel';
 
 interface EditorLayoutProps {
   prompt: string;
   onPromptChange: (prompt: string) => void;
 }
 
+interface ChatParams {
+  prompt: string;
+  onPromptChange: (prompt: string) => void;
+}
+
+const components: Record<string, FunctionComponent<IDockviewPanelProps>> = {
+  viewport: () => <GameViewport />,
+  hierarchy: () => <SceneHierarchy />,
+  inspector: () => <Inspector />,
+  chat: (props) => {
+    const { prompt, onPromptChange } = (props.params ?? {}) as Partial<ChatParams>;
+    return (
+      <ChatPanel prompt={prompt ?? ''} onPromptChange={onPromptChange ?? (() => {})} />
+    );
+  },
+};
+
+const tabComponents: Record<string, FunctionComponent<IDockviewPanelHeaderProps>> = {
+  'no-close': (props) => <DockviewDefaultTab {...props} hideClose />,
+};
+
 export function EditorLayout({ prompt, onPromptChange }: EditorLayoutProps) {
+  const apiRef = useRef<DockviewApi | null>(null);
+  const promptRef = useRef(prompt);
+  const onPromptChangeRef = useRef(onPromptChange);
+  promptRef.current = prompt;
+  onPromptChangeRef.current = onPromptChange;
+
+  const onReady = useCallback((event: DockviewReadyEvent) => {
+    const { api } = event;
+    apiRef.current = api;
+    if (api.getPanel('viewport')) return;
+
+    api.addPanel({
+      id: 'viewport',
+      component: 'viewport',
+      tabComponent: 'no-close',
+      renderer: 'always',
+    });
+    api.addPanel({
+      id: 'hierarchy',
+      component: 'hierarchy',
+      title: 'Scene Hierarchy',
+      position: { direction: 'left', referencePanel: 'viewport' },
+      initialWidth: 300,
+    });
+    api.addPanel({
+      id: 'inspector',
+      component: 'inspector',
+      title: 'Inspector',
+      position: { direction: 'below', referencePanel: 'hierarchy' },
+    });
+    api.addPanel({
+      id: 'chat',
+      component: 'chat',
+      title: 'Chat',
+      renderer: 'always',
+      params: { prompt: promptRef.current, onPromptChange: onPromptChangeRef.current },
+      position: { direction: 'right', referencePanel: 'viewport' },
+      initialWidth: 350,
+    });
+  }, []);
+
+  useEffect(() => {
+    apiRef.current?.getPanel('chat')?.api.updateParameters({ prompt });
+  }, [prompt]);
+
   return (
     <div className="editor-layout">
       <div className="editor-toolbar">
@@ -15,44 +93,13 @@ export function EditorLayout({ prompt, onPromptChange }: EditorLayoutProps) {
         <span className="version">v0.1.0 — Phase 1</span>
       </div>
       <div className="editor-main">
-        <div className="editor-sidebar">
-          <SceneHierarchy />
-          <Inspector />
-        </div>
-        <div className="editor-viewport">
-          <GameViewport />
-        </div>
-        <div className="editor-chat">
-          <div className="chat-messages">
-            <div className="chat-welcome">
-              <h3>Real Engine AI</h3>
-              <p>Describe your game in natural language and I will build it.</p>
-              <p className="hint-phase">Phase 1: ECS + Babylon.js + Rapier physics</p>
-              <div className="example-prompts">
-                <button onClick={() => onPromptChange('Create a 3D platformer with 10 levels')}>
-                  3D Platformer
-                </button>
-                <button onClick={() => onPromptChange('Build an extraction game, 8 players, wave-based enemies')}>
-                  Extraction Game
-                </button>
-                <button onClick={() => onPromptChange('Make a survival game with crafting and building')}>
-                  Survival Game
-                </button>
-              </div>
-            </div>
-          </div>
-          <div className="chat-input">
-            <textarea
-              value={prompt}
-              onChange={(e) => onPromptChange(e.target.value)}
-              placeholder="Describe your game... (AI agents coming in Phase 5)"
-              rows={3}
-            />
-            <button className="send-button" disabled>
-              Generate (Phase 5)
-            </button>
-          </div>
-        </div>
+        <DockviewReact
+          className="editor-dock"
+          theme={themeDark}
+          components={components}
+          tabComponents={tabComponents}
+          onReady={onReady}
+        />
       </div>
     </div>
   );

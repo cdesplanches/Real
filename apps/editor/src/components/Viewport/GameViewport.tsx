@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import { useEngineContext } from '../../engine/EngineProvider';
 import type { GizmoMode } from '@real-engine/renderer';
 
@@ -8,11 +9,34 @@ const GIZMO_MODES: { mode: GizmoMode; label: string }[] = [
 ];
 
 export function GameViewport() {
-  const { state, canvasRef, spawnDemo, start, stop, clearScene, gizmoMode, setGizmoMode } =
-    useEngineContext();
+  const {
+    state,
+    engine,
+    canvasRef,
+    registerCanvas,
+    spawnDemo,
+    start,
+    stop,
+    clearScene,
+    gizmoMode,
+    setGizmoMode,
+  } = useEngineContext();
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (canvasRef.current) registerCanvas(canvasRef.current);
+  }, [canvasRef, registerCanvas]);
+
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+    const observer = new ResizeObserver(() => engine?.resize());
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [engine]);
 
   return (
-    <div className="game-viewport">
+    <div ref={containerRef} className="game-viewport">
       <canvas ref={canvasRef} className="viewport-canvas" />
 
       {!state.isReady && (

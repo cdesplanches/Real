@@ -13,12 +13,13 @@
     "clean": "rm -rf dist"
   },
   "dependencies": {
-    "@real-engine/core": "workspace:*",
-    "@real-engine/renderer": "workspace:*",
-    "@real-engine/physics": "workspace:*",
-    "@real-engine/audio": "workspace:*",
     "@real-engine/ai-agents": "workspace:*",
+    "@real-engine/audio": "workspace:*",
     "@real-engine/compiler": "workspace:*",
+    "@real-engine/core": "workspace:*",
+    "@real-engine/physics": "workspace:*",
+    "@real-engine/renderer": "workspace:*",
+    "dockview-react": "^8.0.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   },

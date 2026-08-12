@@ -60,13 +60,32 @@ body {
   overflow: hidden;
 }
 
-.editor-sidebar {
-  width: 300px;
-  display: flex;
-  flex-direction: column;
-  background: var(--bg-secondary);
-  border-right: 1px solid var(--border);
-  overflow: hidden;
+.editor-dock {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+}
+
+/* Dockview theme overrides */
+.dockview-theme-dark {
+  --dv-group-view-background-color: var(--bg-primary);
+  --dv-tabs-and-actions-container-background-color: var(--bg-secondary);
+  --dv-activegroup-visiblepanel-tab-background-color: var(--bg-secondary);
+  --dv-activegroup-hiddenpanel-tab-background-color: var(--bg-tertiary);
+  --dv-inactivegroup-visiblepanel-tab-background-color: var(--bg-secondary);
+  --dv-inactivegroup-hiddenpanel-tab-background-color: var(--bg-tertiary);
+  --dv-tab-divider-color: var(--border);
+  --dv-activegroup-visiblepanel-tab-color: var(--text-primary);
+  --dv-activegroup-hiddenpanel-tab-color: var(--text-secondary);
+  --dv-inactivegroup-visiblepanel-tab-color: var(--text-secondary);
+  --dv-inactivegroup-hiddenpanel-tab-color: var(--text-secondary);
+  --dv-separator-border: var(--border);
+  --dv-active-sash-color: var(--accent);
+  --dv-paneview-header-border-color: var(--border);
+}
+
+.dockview-theme-dark .dv-tab:hover {
+  background: var(--bg-tertiary);
 }
 
 .panel {
@@ -75,14 +94,14 @@ body {
 }
 
 .panel.scene-hierarchy {
-  flex: 0 0 45%;
+  height: 100%;
   min-height: 0;
   display: flex;
   flex-direction: column;
 }
 
 .panel.inspector {
-  flex: 1;
+  height: 100%;
   min-height: 0;
   overflow-y: auto;
 }
@@ -99,14 +118,6 @@ body {
   font-size: 13px;
   color: var(--text-secondary);
   font-style: italic;
-}
-
-.editor-viewport {
-  flex: 1;
-  background: var(--bg-primary);
-  position: relative;
-  overflow: hidden;
-  min-width: 0;
 }
 
 .game-viewport {
@@ -269,12 +280,11 @@ body {
   margin-bottom: 16px;
 }
 
-.editor-chat {
-  width: 350px;
+.chat-panel {
   display: flex;
   flex-direction: column;
+  height: 100%;
   background: var(--bg-secondary);
-  border-left: 1px solid var(--border);
 }
 
 .chat-messages {
