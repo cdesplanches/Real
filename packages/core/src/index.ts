@@ -5,6 +5,10 @@ export { World, type SystemFn } from './ecs/World';
 export {
   createTransform,
   type Transform,
+  createName,
+  type Name,
+  createColorComponent,
+  type ColorComponent,
   createHealth,
   takeDamage,
   heal,

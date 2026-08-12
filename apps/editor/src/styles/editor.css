@@ -61,16 +61,30 @@ body {
 }
 
 .editor-sidebar {
-  width: 250px;
+  width: 300px;
   display: flex;
   flex-direction: column;
   background: var(--bg-secondary);
   border-right: 1px solid var(--border);
+  overflow: hidden;
 }
 
 .panel {
   padding: 12px;
   border-bottom: 1px solid var(--border);
+}
+
+.panel.scene-hierarchy {
+  flex: 0 0 45%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.panel.inspector {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
 }
 
 .panel h3 {
@@ -106,6 +120,36 @@ body {
   height: 100%;
   display: block;
   outline: none;
+}
+
+.viewport-loading {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  background: var(--bg-primary);
+  z-index: 2;
+}
+
+.viewport-loading p {
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.spinner {
+  width: 36px;
+  height: 36px;
+  border: 3px solid var(--border);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.9s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
 }
 
 .viewport-overlay {
@@ -148,6 +192,39 @@ body {
   gap: 8px;
   pointer-events: auto;
   width: fit-content;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.gizmo-tools {
+  display: flex;
+  gap: 2px;
+  background: rgba(30, 30, 58, 0.9);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 2px;
+}
+
+.gizmo-btn {
+  padding: 6px 10px;
+  background: transparent;
+  border: none;
+  border-radius: 4px;
+  color: var(--text-secondary);
+  font-size: 12px;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+
+.gizmo-btn:hover {
+  background: var(--bg-tertiary);
+  color: var(--text-primary);
+}
+
+.gizmo-btn.active {
+  background: var(--accent);
+  color: white;
+  font-weight: 600;
 }
 
 .ctrl-btn {
@@ -288,4 +365,187 @@ body {
 .send-button:disabled {
   opacity: 0.5;
   cursor: not-allowed;
+}
+
+/* Scene Hierarchy */
+.hierarchy-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  overflow-y: auto;
+  min-height: 0;
+}
+
+.hierarchy-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 5px 8px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 12px;
+  transition: background 0.15s;
+}
+
+.hierarchy-item:hover {
+  background: var(--bg-tertiary);
+}
+
+.hierarchy-item.selected {
+  background: var(--accent);
+  color: white;
+}
+
+.hierarchy-item.selected .hierarchy-id,
+.hierarchy-item.selected .tag-chip {
+  color: white;
+  border-color: rgba(255, 255, 255, 0.5);
+}
+
+.hierarchy-name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hierarchy-id {
+  font-size: 10px;
+  color: var(--text-secondary);
+  opacity: 0.8;
+}
+
+.hierarchy-tags {
+  display: flex;
+  gap: 3px;
+  flex-shrink: 0;
+}
+
+.tag-chip {
+  font-size: 9px;
+  padding: 1px 5px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text-secondary);
+}
+
+/* Inspector */
+.inspector-header {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.inspector-header .delete-btn {
+  margin-left: auto;
+  padding: 3px 8px;
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  color: var(--text-secondary);
+  font-size: 11px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.inspector-header .delete-btn:hover {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: white;
+}
+
+.inspector-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.inspector-tags {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+
+.inspector-section {
+  margin-bottom: 12px;
+}
+
+.inspector-section h4 {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--text-secondary);
+  margin-bottom: 6px;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 3px;
+}
+
+.vec3-group {
+  display: grid;
+  grid-template-columns: 62px 1fr 1fr 1fr;
+  gap: 4px;
+  align-items: center;
+  margin-bottom: 4px;
+}
+
+.vec3-label {
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+
+.num-row {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.num-label {
+  font-size: 10px;
+  color: var(--text-secondary);
+  width: 10px;
+  text-align: center;
+}
+
+.num-row input {
+  width: 100%;
+  padding: 3px 5px;
+  background: var(--bg-primary);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  color: var(--text-primary);
+  font-size: 11px;
+}
+
+.num-row input:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+.comp-item {
+  margin-bottom: 6px;
+}
+
+.comp-name {
+  font-size: 11px;
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.comp-json {
+  font-size: 10px;
+  color: var(--text-secondary);
+  background: var(--bg-primary);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 4px 6px;
+  margin-top: 2px;
+  overflow-x: auto;
+  font-family: 'Cascadia Code', 'Fira Code', monospace;
 }

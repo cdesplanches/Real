@@ -74,6 +74,8 @@ export class MeshManager {
       this.materials.set(matKey, material);
     }
     mesh.material = material;
+    mesh.metadata = { entityId };
+    mesh.isPickable = true;
 
     this.meshes.set(entityId, mesh);
     return mesh;
@@ -81,6 +83,20 @@ export class MeshManager {
 
   getMesh(entityId: EntityId): AbstractMesh | undefined {
     return this.meshes.get(entityId);
+  }
+
+  getEntityIdByMesh(mesh: AbstractMesh): EntityId | undefined {
+    return (mesh.metadata as { entityId?: EntityId } | undefined)?.entityId;
+  }
+
+  setHighlight(entityId: EntityId, enabled: boolean): void {
+    const mesh = this.meshes.get(entityId);
+    if (!mesh) return;
+    mesh.renderOutline = enabled;
+    if (enabled) {
+      mesh.outlineColor = new Color3(0.91, 0.27, 0.38);
+      mesh.outlineWidth = 0.05;
+    }
   }
 
   removeMesh(entityId: EntityId): void {

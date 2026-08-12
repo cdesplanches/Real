@@ -1,4 +1,6 @@
 export { createTransform, type Transform } from './Transform';
+export { createName, type Name } from './Name';
+export { createColorComponent, type ColorComponent } from './Color';
 export { createHealth, takeDamage, heal, type Health } from './Health';
 export { createMeshRef, type MeshRef } from './MeshRef';
 export { createBehaviorTree, type AI_BehaviorTree } from './AI_BehaviorTree';

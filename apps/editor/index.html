@@ -6,7 +6,49 @@
     <title>Real Engine Editor</title>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <div id="boot-loader">
+        <div class="boot-spinner"></div>
+        <div class="boot-title">Real Engine</div>
+        <div class="boot-sub">Loading editor…</div>
+        <style>
+          #boot-loader {
+            position: fixed;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
+            background: #1a1a2e;
+            color: #e0e0e0;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            z-index: 9999;
+          }
+          .boot-spinner {
+            width: 48px;
+            height: 48px;
+            border: 4px solid #2a2a4a;
+            border-top-color: #e94560;
+            border-radius: 50%;
+            animation: boot-spin 0.9s linear infinite;
+          }
+          @keyframes boot-spin {
+            to { transform: rotate(360deg); }
+          }
+          .boot-title {
+            font-size: 22px;
+            font-weight: 600;
+            color: #e94560;
+            letter-spacing: 1px;
+          }
+          .boot-sub {
+            font-size: 13px;
+            color: #a0a0a0;
+          }
+        </style>
+      </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

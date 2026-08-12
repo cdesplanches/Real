@@ -22,7 +22,7 @@ export class PhysicsWorld {
 
   async init(): Promise<void> {
     if (this.initialized) return;
-    await RAPIER.init({});
+    await RAPIER.init();
     this.rapierWorld = new RAPIER.World({
       x: this.config.gravity[0],
       y: this.config.gravity[1],
@@ -114,6 +114,25 @@ export class PhysicsWorld {
     const body = this.bodies.get(entityId);
     if (!body || body.isFixed()) return;
     body.setLinvel({ x: velocity[0], y: velocity[1], z: velocity[2] }, true);
+  }
+
+  /** Live-updates a body's transform during editor gizmo drags. Skips fixed/static bodies. */
+  setBodyTransform(entityId: number, transform: Transform): void {
+    const body = this.bodies.get(entityId);
+    if (!body || body.isFixed()) return;
+    body.setTranslation(
+      { x: transform.position[0], y: transform.position[1], z: transform.position[2] },
+      true,
+    );
+    body.setRotation(
+      {
+        x: transform.rotation[0],
+        y: transform.rotation[1],
+        z: transform.rotation[2],
+        w: transform.rotation[3],
+      },
+      true,
+    );
   }
 
   applyImpulse(entityId: number, impulse: [number, number, number]): void {

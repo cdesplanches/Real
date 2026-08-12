@@ -1,4 +1,6 @@
 import { GameViewport } from '../Viewport/GameViewport';
+import { SceneHierarchy } from '../Sidebar/SceneHierarchy';
+import { Inspector } from '../Sidebar/Inspector';
 
 interface EditorLayoutProps {
   prompt: string;
@@ -14,14 +16,8 @@ export function EditorLayout({ prompt, onPromptChange }: EditorLayoutProps) {
       </div>
       <div className="editor-main">
         <div className="editor-sidebar">
-          <div className="panel scene-hierarchy">
-            <h3>Scene Hierarchy</h3>
-            <p className="empty-state">Spawn a demo to see entities</p>
-          </div>
-          <div className="panel inspector">
-            <h3>Inspector</h3>
-            <p className="empty-state">Select an entity</p>
-          </div>
+          <SceneHierarchy />
+          <Inspector />
         </div>
         <div className="editor-viewport">
           <GameViewport />

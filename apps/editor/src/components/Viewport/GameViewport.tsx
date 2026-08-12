@@ -1,13 +1,26 @@
-import { useRef } from 'react';
-import { useEngine } from '../../hooks/useEngine';
+import { useEngineContext } from '../../engine/EngineProvider';
+import type { GizmoMode } from '@real-engine/renderer';
+
+const GIZMO_MODES: { mode: GizmoMode; label: string }[] = [
+  { mode: 'translate', label: 'Move' },
+  { mode: 'rotate', label: 'Rotate' },
+  { mode: 'scale', label: 'Scale' },
+];
 
 export function GameViewport() {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-  const { state, spawnDemo, start, stop } = useEngine(canvasRef);
+  const { state, canvasRef, spawnDemo, start, stop, clearScene, gizmoMode, setGizmoMode } =
+    useEngineContext();
 
   return (
     <div className="game-viewport">
       <canvas ref={canvasRef} className="viewport-canvas" />
+
+      {!state.isReady && (
+        <div className="viewport-loading">
+          <div className="spinner" />
+          <p>{state.status}</p>
+        </div>
+      )}
 
       <div className="viewport-overlay">
         <div className="viewport-stats">
@@ -19,6 +32,18 @@ export function GameViewport() {
         </div>
 
         <div className="viewport-controls">
+          <div className="gizmo-tools">
+            {GIZMO_MODES.map(({ mode, label }) => (
+              <button
+                key={mode}
+                onClick={() => setGizmoMode(mode)}
+                className={`gizmo-btn${gizmoMode === mode ? ' active' : ''}`}
+                title={`${label} gizmo`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
           <button
             onClick={() => spawnDemo(100)}
             disabled={!state.isReady}
@@ -39,6 +64,9 @@ export function GameViewport() {
             className="ctrl-btn ctrl-btn-primary"
           >
             1000 Cubes
+          </button>
+          <button onClick={clearScene} disabled={!state.isReady} className="ctrl-btn">
+            Clear
           </button>
           {state.isRunning ? (
             <button onClick={stop} className="ctrl-btn">

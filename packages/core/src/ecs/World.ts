@@ -55,6 +55,16 @@ export class World {
     return this.entities.get(entityId)?.get(componentName) as T | undefined;
   }
 
+  getAllComponents(entityId: EntityId): Record<string, unknown> {
+    const entity = this.entities.get(entityId);
+    if (!entity) return {};
+    const result: Record<string, unknown> = {};
+    for (const [name, data] of entity) {
+      result[name] = data;
+    }
+    return result;
+  }
+
   removeComponent(entityId: EntityId, componentName: ComponentName): void {
     this.entities.get(entityId)?.delete(componentName);
   }
